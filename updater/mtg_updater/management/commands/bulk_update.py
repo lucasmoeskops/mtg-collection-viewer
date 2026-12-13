@@ -4,6 +4,7 @@ from datetime import timedelta
 from dateutil.parser import parse
 from django.core.management import BaseCommand
 from django.db import connection, transaction
+from django.db.models import Exists, OuterRef
 from django.utils.timezone import make_aware, now
 from ...models import MTGCardData, MTGCardPrice, MTGPriceImport
 from ...helpers import normalize_collector_number, update_mtg_price_point_from_mtg_card
@@ -20,6 +21,10 @@ class Command(BaseCommand):
         parser.add_argument("dollar_per_euro")
         parser.add_argument("timestamp")
         parser.add_argument("--newest", default=0, type=int)
+        parser.add_argument(
+            "--missing-only", action='store_true',
+            help="Only handle cards released before the file that have no price in its +-5 day window (fills history of new cards)",
+        )
         parser.add_argument("--verbose", action='store_true')
         return super().add_arguments(parser)
     
@@ -39,13 +44,24 @@ class Command(BaseCommand):
         for i, card in enumerate(all_data):
             lookup[card['set'], normalize_collector_number(card['collector_number'])].append(i)
         card_data_qs = MTGCardData.objects.all().order_by('-id')
+        if options.get('missing_only'):
+            # Same window as the price point deduplication: a card with a price in it is already covered by this file
+            has_price = MTGCardPrice.objects.filter(
+                mtg_data=OuterRef('pk'),
+                timestamp__gt=timestamp - timedelta(days=5),
+                timestamp__lt=timestamp + timedelta(days=5),
+            )
+            card_data_qs = card_data_qs.filter(release_date__lt=timestamp_date).exclude(Exists(has_price))
         count = min(newest, card_data_qs.count())
+        log(f'Handling {count} cards', verbose=verbose)
+        not_in_file = 0
         for i, card_data_instance in enumerate(card_data_qs[:newest]):
             if card_data_instance.release_date >= timestamp_date:
                 card_data_instance.prices.filter(timestamp__lte=timestamp).delete()
                 continue
             follow_indices = lookup.get((card_data_instance.series, card_data_instance.cardnumber))
             if not follow_indices:
+                not_in_file += 1
                 continue
             follow_indices.sort(key=lambda i: all_data[i]['collector_number'])
             card_data = all_data[follow_indices[0]].copy()
@@ -56,6 +72,7 @@ class Command(BaseCommand):
             update_mtg_price_point_from_mtg_card(prices=card_data['prices'], instance=card_data_instance, dollar_per_euro=dollar_per_euro, timestamp=timestamp, price_import=price_import)
             log(f'\r{i}/{count}', end='', verbose=verbose)
         log(f'\r{count}/{count}', verbose=verbose)
+        log(f'{not_in_file} of them are not in this file', verbose=verbose)
         # Only a recent import sees ownership as it is at price time; older ones are estimates
         finish_price_import(price_import, source='snapshot' if is_recent else 'backfill')
         log(f'Price import {price_import.id} finished, collection values updated', verbose=verbose)
