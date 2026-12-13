@@ -50,3 +50,34 @@ mtg.example.com {
 	reverse_proxy app:3000
 }
 ```
+
+## Caddy in its own Compose project, on a shared network
+
+This is how the Pi runs it: one Caddy container serves several projects, through a Docker network they share. A
+`docker-compose.override.yml` beside `docker-compose.yml` (gitignored, because it belongs to that one machine; every `make`
+command picks it up) adds the app to that network:
+
+```yaml
+services:
+  app:
+    networks:
+      default: {}
+      caddy:
+        aliases: [mtg-card-viewer]
+    ports: !reset [] # optional: Caddy needs no published port
+
+networks:
+  caddy:
+    external: true
+```
+
+Keep `default` in the list, so the app can still reach a database in this project. The alias gives Caddy a name that no other
+project on the network uses; plain `app` could also be another project's service:
+
+```caddyfile
+mtg.example.com {
+	reverse_proxy mtg-card-viewer:3000
+}
+```
+
+`COMPOSE_FILE` in `.env` stops Compose from loading the override by itself, so leave it unset on the Pi.

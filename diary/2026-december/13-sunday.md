@@ -82,6 +82,10 @@ A small question with a tidy answer: does an empty `APP_PORT=` in `.env` still g
 
 The first backup on the Pi left a `.partial` file next to a good `.sql`. The shell creates the output file before `pg_dump` has even connected. The first attempt hit a Postgres client older than the server, which `pg_dump` refuses to work with. Make stopped before the rename, and only after `POSTGRES_TOOLS_VERSION` was raised did the second attempt succeed. The `.partial` did its job, since nobody would mistake it for a backup, but nothing useful was left in it. `make export_database` now removes it when the dump fails and says that nothing was written.
 
+## The Caddy network finds its way back
+
+On the Pi, the old production setup had an override file that put the app on the network of a Caddy container shared by several projects. In the new setup it simply becomes `docker-compose.override.yml`: Compose loads it by itself, and so does every `make` command. It is gitignored, because it belongs to that one machine. `docs/caddy.md` now describes this third way, with two lessons from thinking it through. Keep the `default` network beside `caddy`, or a future database in Compose would be out of reach. And give Caddy an alias to aim at, because on a shared network plain `app` could just as well be another project's service. This also settles an earlier worry: Caddy reaches the app over the network, so the move to `127.0.0.1` never put the public site at risk.
+
 ---
 
 Author: Lucas Moeskops <lucasmoeskops@gmail.com>

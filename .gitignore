@@ -52,3 +52,6 @@ __pycache__/
 
 # cron output (see README)
 /cron.log
+
+# machine-specific Compose additions, such as the Caddy network (docs/caddy.md)
+/docker-compose.override.yml
