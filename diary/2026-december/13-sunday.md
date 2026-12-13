@@ -78,6 +78,10 @@ The last pieces of the price pipeline still lived outside the project, in four s
 
 A small question with a tidy answer: does an empty `APP_PORT=` in `.env` still get its default? It does. Every optional setting uses `${VAR:-default}`, and the colon makes an empty value count as missing. Even so, `env.example` now comments out every optional setting, with its default as the value. After copying it, the only line left uncommented is `DATABASE_URL`, which is exactly what has to be filled in. `STANDARDS.md` got the same rule in one sentence, beside the one on required variables.
 
+## A backup that failed now leaves nothing behind
+
+The first backup on the Pi left a `.partial` file next to a good `.sql`. The shell creates the output file before `pg_dump` has even connected. The first attempt hit a Postgres client older than the server, which `pg_dump` refuses to work with. Make stopped before the rename, and only after `POSTGRES_TOOLS_VERSION` was raised did the second attempt succeed. The `.partial` did its job, since nobody would mistake it for a backup, but nothing useful was left in it. `make export_database` now removes it when the dump fails and says that nothing was written.
+
 ---
 
 Author: Lucas Moeskops <lucasmoeskops@gmail.com>

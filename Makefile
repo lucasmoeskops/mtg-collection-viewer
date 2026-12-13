@@ -33,7 +33,8 @@ psql: ## Open a psql prompt on the database
 
 export_database: ## Back up the database to backups/
 	@mkdir -p backups
-	$(TOOLS) sh -c 'pg_dump --no-owner --no-privileges "$$DATABASE_URL"' > backups/mtg-$(STAMP).sql.partial
+	$(TOOLS) sh -c 'pg_dump --no-owner --no-privileges "$$DATABASE_URL"' > backups/mtg-$(STAMP).sql.partial \
+		|| { rm -f backups/mtg-$(STAMP).sql.partial; echo "Backup failed, nothing written"; exit 1; }
 	mv backups/mtg-$(STAMP).sql.partial backups/mtg-$(STAMP).sql
 	@echo "Written backups/mtg-$(STAMP).sql"
 
