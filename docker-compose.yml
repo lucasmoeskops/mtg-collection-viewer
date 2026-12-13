@@ -23,15 +23,20 @@ services:
       start_period: 20s
     restart: unless-stopped
 
-  # Weekly price import: make bulk_update ARGS="…"
+  # Prices: make download_prices (daily), make replay_prices (weekly), make bulk_update ARGS="…"
   updater:
     build: ./updater
     profiles: [tools]
+    # The owner of PRICES_DIR on the host, so downloaded files can be written there
+    user: "${UPDATER_UID:-1000}:${UPDATER_GID:-1000}"
     environment:
       <<: *database
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_LOG_LEVEL: ${TELEGRAM_LOG_LEVEL:-}
     extra_hosts: *host
     volumes:
-      - ${PRICES_DIR:-./sources/prices}:/prices:ro
+      - ${PRICES_DIR:-./sources/prices}:/prices
 
   # psql, pg_dump and restores: make psql, migrate, export_database, import_database
   db-tools:

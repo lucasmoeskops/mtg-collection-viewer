@@ -39,3 +39,33 @@ TIME_ZONE = 'UTC'
 USE_TZ = True
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Price files: written by download_prices, read by replay_prices. In the container the host's PRICES_DIR is mounted at /prices;
+# without Docker, set PRICES_DIR to the folder itself.
+PRICES_DIR = os.environ.get('PRICES_DIR') or '/prices'
+
+# Logging: the console always; a Telegram chat too when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set.
+# Commands log progress at INFO (sent to Telegram), details at DEBUG (console only, with --verbose / -v 2).
+_handlers = {
+    'console': {'class': 'logging.StreamHandler', 'stream': 'ext://sys.stdout', 'formatter': 'console'},
+}
+if os.environ.get('TELEGRAM_BOT_TOKEN') and os.environ.get('TELEGRAM_CHAT_ID'):
+    _handlers['telegram'] = {
+        '()': 'mtg_updater.telegram_logging.TelegramHandler',
+        'token': os.environ['TELEGRAM_BOT_TOKEN'],
+        'chat_id': os.environ['TELEGRAM_CHAT_ID'],
+        'prefix': 'MTG prices: ',
+        'level': os.environ.get('TELEGRAM_LOG_LEVEL') or 'INFO',
+    }
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'console': {'format': '%(asctime)s %(levelname)s %(message)s', 'datefmt': '%Y-%m-%d %H:%M:%S'},
+    },
+    'handlers': _handlers,
+    'loggers': {
+        'mtg_updater': {'handlers': list(_handlers), 'level': 'INFO', 'propagate': False},
+    },
+}

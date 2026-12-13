@@ -26,7 +26,11 @@ npm run fix     # Prettier and ESLint auto-fix
 cd updater
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-DATABASE_URL=postgresql://… .venv/bin/python manage.py bulk_update <file> <dollar_per_euro> <date> [--missing-only]
+export DATABASE_URL=postgresql://… PRICES_DIR=/path/to/price/files
+.venv/bin/python manage.py download_prices
+.venv/bin/python manage.py replay_prices
+.venv/bin/python manage.py bulk_update <file> <dollar_per_euro> <date> [--missing-only]
 ```
 
-Without `DATABASE_URL`, the updater uses the `mtg` entry from your pg service file.
+Without `DATABASE_URL`, the updater uses the `mtg` entry from your pg service file. Set `TELEGRAM_BOT_TOKEN` and
+`TELEGRAM_CHAT_ID` to follow along in Telegram.

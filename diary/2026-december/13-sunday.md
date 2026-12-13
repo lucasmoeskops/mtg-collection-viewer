@@ -60,6 +60,20 @@ The handed-over `.env.example` raised a question: why can't Claude write a file 
 - **Ask the admin to narrow the rule**: the clean fix, but slow, and it would cover only this organization.
 - **Another name** (chosen): `env.example` falls outside the rule and needs no exception in `.gitignore`. `.env.sample` and `.env.template` would have been blocked too. The price is a less familiar name, and a stricter rule: never a real secret in this file, not even for a moment.
 
+## The price scripts come home
+
+The last pieces of the price pipeline still lived outside the project, in four scripts on the Pi. They leaned on two shared modules: one held constants, the other posted progress to a Telegram chat. They are now two commands of the updater. `download_prices` runs daily. Once the newest price file is a week old, it fetches Scryfall's cards and the dollar rate, and imports them. `replay_prices` runs on Saturdays and fills in the history of new cards. Both share one function with `bulk_update`, so no subprocess, Python path or `manage.py` location is needed any more. The download improved on the way. The old script held the whole decompressed file in memory as Python objects and then filtered it a second time. Now it streams the gzip line by line and keeps four fields as it goes: 120,287 cards in seven seconds, without the Pi needing to hold them all. Logging is now Python's own `logging`, and a small handler sends each progress message to Telegram as it happens. It was tested with the network stubbed: only progress and problems reach the chat, a chat that can't be reached never stops an import, and the bot token never appears in an error. In a throwaway stack, a real Scryfall download was imported as a snapshot with the right value. The replay then skipped today's file and filled in a new card's history from an older one.
+
+### Decision: how to keep the Telegram messages
+
+- **Keep the shared `moesberry_logging` module**: no change in behaviour, but it lives outside the repository and outside the container.
+- **A `logging.Handler` in the updater** (chosen): every message goes through the standard logger. The console always gets it, and the chat gets it when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set. Levels replace the old `quiet` and `verbose` flags. INFO is a handful of messages per run, because each one is a notification on a phone.
+
+### Decision: scripts beside the updater, or inside it
+
+- **Copy them into `scripts/`**: the least change, but they would still start `manage.py` as a subprocess, need their own dependencies, and keep the constants.
+- **Management commands in the updater** (chosen): one image, one configuration, and a crontab of two `make` lines.
+
 ---
 
 Author: Lucas Moeskops <lucasmoeskops@gmail.com>

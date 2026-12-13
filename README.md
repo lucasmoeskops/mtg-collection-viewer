@@ -31,14 +31,21 @@ Run `make` to see every command.
 | `make psql`                      | A psql prompt on the database                                        |
 | `make export_database`           | Back up to `backups/` (written to `.partial` first, then renamed)    |
 | `make import_database FILE=…`    | Restore a backup; the old database is kept as `<name>_before_<date>` |
-| `make bulk_update ARGS="…"`      | Import a price file from `PRICES_DIR` (seen as `/prices`)            |
+| `make download_prices`           | Download and import new prices once the newest file is a week old    |
+| `make replay_prices`             | Fill in the price history of newly added cards from older files      |
+| `make bulk_update ARGS="…"`      | Import one price file by hand (`PRICES_DIR` is `/prices` inside)     |
 
-**Prices.** The weekly import and the replay that fills in history for newly added cards both use the updater:
+**Prices.** Two cron jobs on the host keep them up to date. Each run posts its progress to a Telegram chat when
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set in `.env`.
 
-```bash
-make bulk_update ARGS="/prices/<file>.json <dollar_per_euro> <date>"                 # the weekly import
-make bulk_update ARGS="/prices/<file>.json <dollar_per_euro> <date> --missing-only"  # replay an old file
+```cron
+0 12 * * *  cd /path/to/mtg-card-viewer && make download_prices >> cron.log 2>&1   # daily; downloads once a week
+0 13 * * 6  cd /path/to/mtg-card-viewer && make replay_prices >> cron.log 2>&1     # Saturdays, after the import
 ```
+
+`download_prices` fetches Scryfall's `default_cards` and the dollar rate (Frankfurter, ECB) once the newest file in
+`PRICES_DIR` is a week old, keeps only what prices need, and imports it. `replay_prices` replays every file older than 5
+days, but only for cards that have no price from it yet. `ARGS="-v 2"` shows more detail.
 
 **Opening it to other devices:** see [docs/caddy.md](docs/caddy.md). The app is only published on `127.0.0.1`.
 

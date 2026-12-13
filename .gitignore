@@ -49,3 +49,6 @@ __pycache__/
 # backups and reference material (may hold personal data)
 /backups/
 /sources/
+
+# cron output (see README)
+/cron.log

@@ -43,7 +43,13 @@ import_database: ## Restore a backup, keeping the old database aside: make impor
 	$(TOOLS) sh /scripts/import-database.sh < $(FILE) || { $(COMPOSE) start app; exit 1; }
 	$(COMPOSE) start app
 
-bulk_update: ## Import a price file: make bulk_update ARGS="/prices/<file> <dollar_per_euro> <date> [--missing-only]"
-	$(COMPOSE) run --rm updater bulk_update $(ARGS)
+download_prices: ## Download and import new prices once the newest file is a week old (daily cron)
+	$(COMPOSE) run --rm -T updater download_prices $(ARGS)
 
-.PHONY: help start stop logs rebuild update migrate psql export_database import_database bulk_update
+replay_prices: ## Fill in the price history of newly added cards from all older files (weekly cron)
+	$(COMPOSE) run --rm -T updater replay_prices $(ARGS)
+
+bulk_update: ## Import a price file: make bulk_update ARGS="/prices/<file> <dollar_per_euro> <date> [--missing-only]"
+	$(COMPOSE) run --rm -T updater bulk_update $(ARGS)
+
+.PHONY: help start stop logs rebuild update migrate psql export_database import_database download_prices replay_prices bulk_update
