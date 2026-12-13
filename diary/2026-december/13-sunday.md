@@ -86,6 +86,10 @@ The first backup on the Pi left a `.partial` file next to a good `.sql`. The she
 
 On the Pi, the old production setup had an override file that put the app on the network of a Caddy container shared by several projects. In the new setup it simply becomes `docker-compose.override.yml`: Compose loads it by itself, and so does every `make` command. It is gitignored, because it belongs to that one machine. `docs/caddy.md` now describes this third way, with two lessons from thinking it through. Keep the `default` network beside `caddy`, or a future database in Compose would be out of reach. And give Caddy an alias to aim at, because on a shared network plain `app` could just as well be another project's service. This also settles an earlier worry: Caddy reaches the app over the network, so the move to `127.0.0.1` never put the public site at risk.
 
+## Proof that the cron job ran
+
+Everything works on the Pi, apart from two things that can't be seen yet: the cron jobs and Telegram. Both can be tried today. A one-line `shell -c` sends a test message through the same configuration as a real run. A replay started with `env -i` and a bare `PATH` comes close to what cron sees. But the daily download stayed silent on days with nothing to do, so `cron.log` couldn't tell whether it had run at all. It now writes one line, "Nothing to do", to the console and the log. A message marked `extra={'telegram': False}` is skipped by the Telegram handler, so the phone stays quiet.
+
 ---
 
 Author: Lucas Moeskops <lucasmoeskops@gmail.com>

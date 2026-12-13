@@ -1,6 +1,7 @@
 """
 A logging handler that posts each message to a Telegram chat as it happens, so a long run can be followed from a phone.
 Enabled in settings.py when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set.
+A message logged with extra={'telegram': False} stays out of the chat (routine lines that only prove a cron job ran).
 """
 import json
 import logging
@@ -20,6 +21,8 @@ class TelegramHandler(logging.Handler):
         self.timeout = timeout
 
     def emit(self, record: logging.LogRecord) -> None:
+        if getattr(record, 'telegram', True) is False:
+            return  # logger.info(..., extra={'telegram': False}): for the console and cron.log only
         level = f'{record.levelname}: ' if record.levelno >= logging.WARNING else ''
         text = f'{self.prefix}{level}{self.format(record)}'[:MAX_MESSAGE_LENGTH]
         body = json.dumps({'chat_id': self.chat_id, 'text': text, 'disable_web_page_preview': True}).encode()

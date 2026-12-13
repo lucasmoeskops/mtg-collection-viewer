@@ -79,7 +79,8 @@ class Command(BaseCommand):
     def download(self, force):
         files = list_price_files()
         if files and not force and files[-1].timestamp > now() - FRESHNESS:
-            logger.debug('Nothing to do: the newest price file is from %s', f'{files[-1].timestamp:%Y-%m-%d}')
+            # Daily proof in cron.log that the job ran, without a phone notification
+            logger.info('Nothing to do: the newest price file is from %s', f'{files[-1].timestamp:%Y-%m-%d}', extra={'telegram': False})
             return
 
         entries = get_json(BULK_DATA_API).get('data', [])
