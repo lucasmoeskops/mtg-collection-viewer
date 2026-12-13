@@ -74,6 +74,10 @@ The last pieces of the price pipeline still lived outside the project, in four s
 - **Copy them into `scripts/`**: the least change, but they would still start `manage.py` as a subprocess, need their own dependencies, and keep the constants.
 - **Management commands in the updater** (chosen): one image, one configuration, and a crontab of two `make` lines.
 
+## Optional settings step aside
+
+A small question with a tidy answer: does an empty `APP_PORT=` in `.env` still get its default? It does. Every optional setting uses `${VAR:-default}`, and the colon makes an empty value count as missing. Even so, `env.example` now comments out every optional setting, with its default as the value. After copying it, the only line left uncommented is `DATABASE_URL`, which is exactly what has to be filled in. `STANDARDS.md` got the same rule in one sentence, beside the one on required variables.
+
 ---
 
 Author: Lucas Moeskops <lucasmoeskops@gmail.com>
