@@ -38,6 +38,10 @@ class Command(BaseCommand):
         timestamp = make_aware(parse(timestamp))
         timestamp_date = timestamp.date()
         is_recent = now() - timedelta(days=5) < timestamp < now() + timedelta(days=1)
+        if options.get('missing_only') and is_recent:
+            # Re-running a recent file would recompute its snapshot with what is owned now; it gets filled once it's a backfill
+            log('Skipped: a recent file is left to the regular import, --missing-only handles it once it is 5 days old')
+            return
         all_data = json.loads(open(file, 'rb').read())
         price_import = start_price_import(file, dollar_per_euro, timestamp)
         lookup = defaultdict(list)

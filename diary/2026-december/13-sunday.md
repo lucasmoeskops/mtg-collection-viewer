@@ -18,7 +18,14 @@ After a quiet month, the project came back with a gap that had always been fille
 ### Decision: how often to replay
 
 - **Nightly**: new cards get their history a few days sooner. But every run parses every historical file and recomputes every week's value, and a replay of a file younger than five days would recompute its snapshot with what is owned now.
-- **Weekly** (chosen): Saturdays at 1pm, after the weekly price import. That leaves little room for overlapping runs, and the snapshot is left alone. The colofon now tells users about it.
+- **Weekly** (chosen): Saturdays at 1pm, an hour after the weekly price import. The colofon now tells users about it.
+
+### Decision: files that are still recent
+
+A file younger than five days counts as recent, and running it again recomputes its snapshot with what is owned *now*. So the replay's timing quietly depended on the import's.
+
+- **Keep the replay close to the import**: works today, but breaks without warning if either schedule moves.
+- **Skip recent files with `--missing-only`** (chosen): they are left alone until they count as backfill, a week later. Now neither schedule depends on the other.
 
 The weekly chore no longer needs anyone to work out a number.
 
