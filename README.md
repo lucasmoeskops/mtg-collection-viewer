@@ -1,50 +1,63 @@
 # MTG Collection Viewer
 
-## Getting Started
+A web app to keep track of a personal Magic: The Gathering collection: browse and edit your cards, build Commander decks, and follow
+the value of your collection over time. Prices are imported weekly from Scryfall price files by a small updater.
 
-First, run the development server:
+| Part       | What it does                                                        | Folder        |
+| ---------- | ------------------------------------------------------------------- | ------------- |
+| App        | Next.js web app and HTTP API ([docs/API.md](docs/API.md))           | `src/`        |
+| Updater    | Imports price files and computes collection values (Python, Django) | `updater/`    |
+| Migrations | SQL schema changes, applied by hand                                 | `migrations/` |
+| Database   | PostgreSQL, on the host by default; bundled for local testing       | —             |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Getting started
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Settings.** `cp .env.example .env` and fill in `DATABASE_URL`. For the Postgres on the host, use `host.docker.internal` as its
+   host. To try the app with a database of its own instead, uncomment the lines at the bottom of `.env.example`.
+2. **Start.** `make start`, then open [http://localhost:3000](http://localhost:3000) (or the `APP_PORT` you chose).
+3. **Once, for a new database:** load a backup with `make import_database FILE=backups/<file>.sql`. There's no schema of its own
+   in the repository yet; `migrations/` only holds changes on top of it.
 
-## Running with Docker (production)
+## Day to day
 
-Requires Docker with the Compose plugin installed.
+Run `make` to see every command.
 
-**With a bundled Postgres database** (for local testing):
+| Command                          | What it does                                                         |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `make start` / `make stop`       | Start or stop the app                                                |
+| `make logs SERVICE=app`          | Follow the logs                                                      |
+| `make update`                    | `git pull`, then rebuild with the newest base images                 |
+| `make migrate FILE=migrations/…` | Apply a migration                                                    |
+| `make psql`                      | A psql prompt on the database                                        |
+| `make export_database`           | Back up to `backups/` (written to `.partial` first, then renamed)    |
+| `make import_database FILE=…`    | Restore a backup; the old database is kept as `<name>_before_<date>` |
+| `make bulk_update ARGS="…"`      | Import a price file from `PRICES_DIR` (seen as `/prices`)            |
 
-```bash
-docker compose up --build
-```
-
-This starts both the app and a Postgres container. The database is empty on first run — restore your data with:
-
-```bash
-docker compose exec db psql -U postgres -d mtg < your_dump.sql
-```
-
-**Against an existing Postgres server:**
-
-1. Edit `DATABASE_URL` in `docker-compose.prod.yml` to point to your server.
-2. Run:
+**Prices.** The weekly import and the replay that fills in history for newly added cards both use the updater:
 
 ```bash
-docker compose -f docker-compose.prod.yml up --build -d
+make bulk_update ARGS="/prices/<file>.json <dollar_per_euro> <date>"                 # the weekly import
+make bulk_update ARGS="/prices/<file>.json <dollar_per_euro> <date> --missing-only"  # replay an old file
 ```
 
-The app is then available on port 3000.
+**Opening it to other devices:** see [docs/caddy.md](docs/caddy.md). The app is only published on `127.0.0.1`.
 
-## Deploy on Vercel
+## Tests
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+There are no automated tests yet. `npm run lint` checks the code style.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Repository layout
+
+```
+src/           the Next.js app (see CLAUDE.md for its architecture)
+updater/       the price updater, with its own Dockerfile
+migrations/    SQL schema changes
+scripts/       helper scripts used by the Makefile
+docs/          API specification, Caddy, running without Docker
+diary/         how the project came to be, one file per working day
+ideas/         ideas not built yet
+backups/       database backups (gitignored)
+sources/       reference material such as price files (gitignored)
+```
+
+Running without Docker: [docs/without-docker.md](docs/without-docker.md).

@@ -14,11 +14,6 @@ Then the promised second phase: `GET /api/<username>/collection-value?from=…&t
 
 The migration `migrations/add_api_key.sql` still waits to be applied in production. The collection now has a door to the outside world, small, and locked by default.
 
----
-
-Author: Lucas Moeskops <lucasmoeskops@gmail.com>
-Co-author: Claude Opus 5.5 <noreply@anthropic.com>
-
 ## One set at a time
 
 The door got a second room: `GET /api/<username>/collection-value/<set>`, the value of the cards from one set over time. The tempting shortcut was to compute it on demand. One set is a small slice of a collection, so it would have been fast enough. But it would only ever know today's collection, and every value would be an estimate. So `compute_collection_values` now writes a per-set breakdown into `mtg_collection_set_value` first and stores the total as its sum. Every weekly import thereby records honest per-set snapshots as well, without a single change to the Python updater. Each card's price is still looked up only once.
@@ -33,11 +28,6 @@ One thing went worse than expected: a dev server from the earlier test had quiet
 - **Cached breakdown, written with the total** (chosen): real snapshots per set from now on, at the cost of one table and a slightly longer SQL function.
 
 `migrations/add_collection_set_value.sql` joins the queue for production.
-
----
-
-Author: Lucas Moeskops <lucasmoeskops@gmail.com>
-Co-author: Claude Opus 5.5 <noreply@anthropic.com>
 
 ## The API learns to explain itself
 

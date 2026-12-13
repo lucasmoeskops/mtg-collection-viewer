@@ -11,6 +11,13 @@ npm run lint       # ESLint checks
 npm run fix        # Prettier format + ESLint auto-fix
 ```
 
+Running and operating it goes through Docker Compose and the `Makefile` (`make` lists the commands: start, logs, migrate, psql, backups, `bulk_update` for the updater). The project follows `STANDARDS.md` (shared by the projects on the Raspberry Pi); what is still missing is in `ideas/full-standards-compliance.md`.
+
+- `docker-compose.yml`: the app (published on `127.0.0.1` only, healthcheck on `GET /api/health`), plus `updater` and `db-tools` under the `tools` profile, started by `make`. The database is the Postgres on the host (`host.docker.internal`); `docker-compose.db.yml` adds a bundled one for local testing.
+- Settings live in `.env`, documented in `.env.example`. Claude can neither read nor write `.env*` files: when a setting is added, give the user the lines for `.env.example` (with a comment) and update `docker-compose.yml` in the same change.
+- `make import_database` (`scripts/import-database.sh`) never drops the database: it loads into a new one and renames the old one aside.
+- The app is public behind Caddy without a password (`docs/caddy.md`): `basic_auth` would clash with the API's Bearer header.
+
 ## Architecture
 
 **Next.js 16 App Router** application for managing a personal Magic: The Gathering card collection, backed by PostgreSQL.
@@ -37,7 +44,7 @@ Route handlers live under `src/app/api/` (the static `api` segment wins over `[u
 - `GET /api/[username]/collection-value?from=YYYY-MM-DD&to=YYYY-MM-DD` — collection value per finished price import (`timestamp`, `valueCents`, `cardCount`, `pricedCount`, `estimated`), in EUR. Bounds are optional, inclusive, ISO dates or timestamps; a date-only `to` covers the whole day (UTC).
 - `GET /api/[username]/collection-value/[set]?from=…&to=…` — the same, for the account's cards of one set (Scryfall set code, case-insensitive; 400 if malformed, 404 if not in `mtg_data`). Imports where the set wasn't owned give 0.
 
-Both routes go through `src/app/api/collection-value-response.ts` (auth, parameter parsing, errors).
+Both routes go through `src/app/api/collection-value-response.ts` (auth, parameter parsing, errors). `GET /api/health` (database reachable or 503) exists for the Docker healthcheck and is not part of the public specification.
 
 The public specification lives twice: `docs/API.md` (repository) and the page `/[username]/api` (`src/app/[username]/api/page.tsx`, linked from Settings and the colofon, no tab of its own). **When an endpoint changes, update both.**
 

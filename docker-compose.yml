@@ -1,27 +1,44 @@
-services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: mtg
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+# The app, and the updater and database tools that run on demand (`--profile tools`, used by the Makefile).
+# They use the Postgres on the host by default; for a bundled database add docker-compose.db.yml (see .env.example).
 
+x-database: &database
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+
+x-host: &host
+  - "host.docker.internal:host-gateway"
+
+services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: postgresql://postgres:password@db:5432/mtg
-    depends_on:
-      db:
-        condition: service_healthy
+      <<: *database
+    extra_hosts: *host
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
 
-volumes:
-  postgres_data:
+  # Weekly price import: make bulk_update ARGS="…"
+  updater:
+    build: ./updater
+    profiles: [tools]
+    environment:
+      <<: *database
+    extra_hosts: *host
+    volumes:
+      - ${PRICES_DIR:-./sources/prices}:/prices:ro
+
+  # psql, pg_dump and restores: make psql, migrate, export_database, import_database
+  db-tools:
+    image: postgres:${POSTGRES_TOOLS_VERSION:-16.16}-alpine
+    profiles: [tools]
+    environment:
+      <<: *database
+    extra_hosts: *host
+    volumes:
+      - ./scripts:/scripts:ro

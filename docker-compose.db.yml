@@ -1,0 +1,36 @@
+# A bundled Postgres instead of the one on the host, for local testing.
+# Enable with COMPOSE_FILE=docker-compose.yml:docker-compose.db.yml in .env, and point DATABASE_URL at host "db".
+
+services:
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_DB: mtg
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    depends_on:
+      db:
+        condition: service_healthy
+
+  updater:
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db-tools:
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

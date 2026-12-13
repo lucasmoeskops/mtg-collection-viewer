@@ -29,6 +29,27 @@ A file younger than five days counts as recent, and running it again recomputes 
 
 The weekly chore no longer needs anyone to work out a number.
 
+## In step with the other projects on the Pi
+
+Several projects now share one Raspberry Pi, and `STANDARDS.md` writes down how they should be run, drawn from the home dashboard. This project followed only part of it. Today it got a `Makefile` that lists its own commands, and a Compose file in which the app is published on `127.0.0.1` only. The app also has a healthcheck on a new `/api/health`, a pinned image, and a restart policy. The updater got a container of its own, so the host needs Python no longer. A `db-tools` container handles psql, migrations and backups. A backup is written to `.partial` first. A restore loads into a fresh database and only then renames the old one aside, never dropping it. The README was rewritten from the Next.js template, with `docs/caddy.md` and `docs/without-docker.md` beside it. The new `ideas/` folder keeps track of what is still left. A throwaway stack proved every command. A broken dump left the database untouched and brought the app back up. Two things went less smoothly. The very first image build failed once, and an identical build right after passed; the cause is still unknown. And `.env.example` can't be written by Claude, so its lines were handed over to be pasted in.
+
+### Decision: where the database lives
+
+- **Into Compose now**: what the standard asks, but it is a real data migration of the live collection.
+- **Stay on the host for now** (chosen): the app and tools reach it through `host.docker.internal`. The bundled database is still there for local testing in `docker-compose.db.yml`. The move is written down in `ideas/full-standards-compliance.md`, and the backup and restore commands it will need already exist.
+
+### Decision: a password in front of the app
+
+- **Caddy with `basic_auth`**, as the standard suggests: it would collide with the API, which sends its key in the same `Authorization` header.
+- **No password** (chosen): unlike the other projects, this one is meant to be public and has its own login. `docs/caddy.md` explains why, and how to leave `/api/*` out if a password ever comes.
+
+### Decision: one Compose file or two
+
+- **Keep `docker-compose.prod.yml` beside a development file**: two files that already disagreed about where the database lives.
+- **One `docker-compose.yml`, plus `docker-compose.db.yml` for a bundled database** (chosen): `make` always means the real setup. Compose itself picks up the local variant through `COMPOSE_FILE` in `.env`.
+
+The older diary days also got one footer each, as the standard asks.
+
 ---
 
 Author: Lucas Moeskops <lucasmoeskops@gmail.com>

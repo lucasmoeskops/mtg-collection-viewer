@@ -1,0 +1,6 @@
+*pgpass*
+.env*
+.venv
+__pycache__
+*.pyc
+Dockerfile
