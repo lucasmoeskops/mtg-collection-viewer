@@ -45,7 +45,7 @@ Everything runs with `docker compose up -d`; nothing needs installing on the hos
 A `README.md` that gets someone from a fresh clone to a running app, without reading the code.
 
 - **What it is,** in two sentences, and its parts in a small table (part, what it does, folder).
-- **Getting started,** numbered: 1. settings (`cp .env.example .env`, and what to fill in), 2. start (`make start`, and where to open it), 3. anything that runs once, such as loading history.
+- **Getting started,** numbered: 1. settings (`cp env.example .env`, and what to fill in), 2. start (`make start`, and where to open it), 3. anything that runs once, such as loading history.
 - **Day to day:** the `make` commands, updating, backups, and a link to `docs/caddy.md` for opening it to other devices.
 - **Tests,** and how to run them against the database in Compose.
 - **Repository layout.**
@@ -56,11 +56,11 @@ A `README.md` that gets someone from a fresh clone to a running app, without rea
 
 All settings and secrets in one `.env` beside `docker-compose.yml`, which Compose reads by itself.
 
-- **`.env` is gitignored; `.env.example` is committed,** with every variable, a comment on what it does, and safe or empty values. A new setting goes into `.env.example` in the same commit as the code that reads it.
+- **`.env` is gitignored; `env.example` is committed,** with every variable, a comment on what it does, and safe or empty values. A new setting goes into `env.example` in the same commit as the code that reads it. Never a real secret, not even temporarily: Claude can read this file.
 - **Compose says what is missing.** A required variable is `${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}`, so a forgotten one stops `up` with that message; an optional one is `${STEAM_ID:-}`.
 - **Each service gets only its own variables,** listed in `environment:`, rather than the whole file through `env_file`.
-- **Claude Code cannot read `.env` files** (a deliberate block), so `.env.example` is also how Claude learns what exists; it gives the lines to add, and you fill in the values.
-- **Example:** `.env.example` in the dashboard.
+- **Why `env.example` and not the usual `.env.example`:** Claude Code cannot read `.env` or `.env.*` files (a deliberate block in the organization's settings, which also stops it from editing them). Without the leading dot, the example stays outside that block, so Claude can learn from it what exists and keep it up to date itself. You still fill in the values in `.env`.
+- **Example:** `env.example` in the MTG collection viewer (`~/Projects/mtg-card-viewer`); the dashboard still has a `.env.example` to rename.
 
 ## Worth considering too
 

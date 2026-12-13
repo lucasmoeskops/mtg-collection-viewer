@@ -1,7 +1,7 @@
 # Fully compliant with the project standards
 
 `STANDARDS.md` describes how the projects on the Raspberry Pi are set up. On 2026-12-13 this project got a Makefile, Compose for
-the app, the updater and the database tools, `.env.example`, a README and `docs/caddy.md`. What is still left:
+the app, the updater and the database tools, `env.example`, a README and `docs/caddy.md`. What is still left:
 
 - **The database in Compose.** Postgres still runs on the host, and the app reaches it through `host.docker.internal`. Moving it
   means: `make export_database`, start the bundled database (`docker-compose.db.yml` already exists for local testing),

@@ -14,7 +14,7 @@ npm run fix        # Prettier format + ESLint auto-fix
 Running and operating it goes through Docker Compose and the `Makefile` (`make` lists the commands: start, logs, migrate, psql, backups, `bulk_update` for the updater). The project follows `STANDARDS.md` (shared by the projects on the Raspberry Pi); what is still missing is in `ideas/full-standards-compliance.md`.
 
 - `docker-compose.yml`: the app (published on `127.0.0.1` only, healthcheck on `GET /api/health`), plus `updater` and `db-tools` under the `tools` profile, started by `make`. The database is the Postgres on the host (`host.docker.internal`); `docker-compose.db.yml` adds a bundled one for local testing.
-- Settings live in `.env`, documented in `.env.example`. Claude can neither read nor write `.env*` files: when a setting is added, give the user the lines for `.env.example` (with a comment) and update `docker-compose.yml` in the same change.
+- Settings live in `.env`, documented in `env.example` (deliberately without the leading dot: the organization's settings block Claude from `.env` and `.env.*`). Never read `.env`. When a setting is added, put it in `env.example` with a comment and placeholder value, in the same change as `docker-compose.yml` and the code that reads it.
 - `make import_database` (`scripts/import-database.sh`) never drops the database: it loads into a new one and renames the old one aside.
 - The app is public behind Caddy without a password (`docs/caddy.md`): `basic_auth` would clash with the API's Bearer header.
 
@@ -138,7 +138,7 @@ Whenever something is added or changed that an app user might be interested in (
 
 ## Environment variables
 
-Required in `.env`:
+Required in `.env` (all settings: `env.example`):
 
 ```
 DATABASE_URL=postgresql://user:password@host:5432/dbname

@@ -12,8 +12,8 @@ the value of your collection over time. Prices are imported weekly from Scryfall
 
 ## Getting started
 
-1. **Settings.** `cp .env.example .env` and fill in `DATABASE_URL`. For the Postgres on the host, use `host.docker.internal` as its
-   host. To try the app with a database of its own instead, uncomment the lines at the bottom of `.env.example`.
+1. **Settings.** `cp env.example .env` and fill in `DATABASE_URL`. For the Postgres on the host, use `host.docker.internal` as its
+   host. To try the app with a database of its own instead, uncomment the lines at the bottom of `env.example`.
 2. **Start.** `make start`, then open [http://localhost:3000](http://localhost:3000) (or the `APP_PORT` you chose).
 3. **Once, for a new database:** load a backup with `make import_database FILE=backups/<file>.sql`. There's no schema of its own
    in the repository yet; `migrations/` only holds changes on top of it.

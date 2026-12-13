@@ -1,5 +1,5 @@
 # The app, and the updater and database tools that run on demand (`--profile tools`, used by the Makefile).
-# They use the Postgres on the host by default; for a bundled database add docker-compose.db.yml (see .env.example).
+# They use the Postgres on the host by default; for a bundled database add docker-compose.db.yml (see env.example).
 
 x-database: &database
   DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
