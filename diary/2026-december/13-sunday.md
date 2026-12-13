@@ -15,6 +15,11 @@ After a quiet month, the project came back with a gap that had always been fille
 - **Record which cards were already checked against which file**: they would never be looked at again, but it needs a new table that would also have to be cleared if a file were ever corrected.
 - **Check them again on every replay** (chosen): it costs one dictionary lookup per card and no writes. That is cheap enough to accept, and the code stays simple.
 
+### Decision: how often to replay
+
+- **Nightly**: new cards get their history a few days sooner. But every run parses every historical file and recomputes every week's value, and a replay of a file younger than five days would recompute its snapshot with what is owned now.
+- **Weekly** (chosen): Saturdays at 1pm, after the weekly price import. That leaves little room for overlapping runs, and the snapshot is left alone. The colofon now tells users about it.
+
 The weekly chore no longer needs anyone to work out a number.
 
 ---

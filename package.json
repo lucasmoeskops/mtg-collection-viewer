@@ -1,6 +1,6 @@
 {
   "name": "grimorium",
-  "version": "26.11.4",
+  "version": "26.12.13",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",

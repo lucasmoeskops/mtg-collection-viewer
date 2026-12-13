@@ -32,6 +32,15 @@ export default async function Colofon({ params }: { params: Promise<{ username: 
         Change Log
       </Typography>
       <Typography variant="body2" gutterBottom>
+        Version 2026.12.13
+      </Typography>
+      <List>
+        <ListItem>
+          Newly added cards now get their price history filled in automatically every week, so their price graph and your
+          collection value over time include them from the start.
+        </ListItem>
+      </List>
+      <Typography variant="body2" gutterBottom>
         Version 2026.11.4
       </Typography>
       <List>
