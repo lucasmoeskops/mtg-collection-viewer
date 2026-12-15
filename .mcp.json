@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "workstation": {
+      "type": "http",
+      "url": "https://jobbar.moeskops.cloud/mcp",
+      "headers": {
+        "Authorization": "Bearer ${WORKSTATION_KEY}"
+      }
+    }
+  }
+}

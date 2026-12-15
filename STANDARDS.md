@@ -1,8 +1,8 @@
 # Project standards
 
-Nov 21, 2026 · Lucas Moeskops
+Nov 21, 2026, updated Dec 15, 2026 · Lucas Moeskops
 
-Habits that worked well in the home dashboard (`~/Projects/dashboard`), written down so other projects can start with them. Each says what it is, why, and where the dashboard shows it. They suit small self-hosted projects built with Claude Code; take what fits.
+Habits that worked well in the home dashboard (`~/Projects/dashboard`), written down so other projects can start with them. Each says what it is, why, and where the dashboard shows it. They suit small self-hosted projects built with Claude Code; take what fits. Since December, Claude and I plan and hand over work through the workstation (`~/Projects/workstation`), so section 6 says how a project joins it and what moves there from the repository.
 
 ## 1. A diary
 
@@ -11,7 +11,7 @@ A folder `diary/` that tells how the project came to be, as a researcher's noteb
 - **Layout:** `diary/2026-november/21-saturday.md`, a folder per month and a file per day, so the days sort by name within a month. The file opens with `# Saturday, November 21st 2026`; each entry is a `## ` heading of at most 80 characters, and each decision a `### Decision: …` with *Considered* and *Chosen*.
 - **One author footer per day,** at the very end: name, e-mail, and Claude as co-author when it helped. A later entry the same day goes before the footer.
 - **Written with the `diary-entry` skill** (`~/.claude/skills/`), after each meaningful step, in the same commit as the work.
-- **Why:** git says what changed; the diary says why, and what was tried and dropped. It brings a new session (or a person) up to speed in minutes, and keeps rejected ideas from coming back unexamined.
+- **Why:** git says what changed; the diary says why, and what was tried and dropped. The workstation holds what is still open; the diary keeps the story of what was done, so it stays in the repository. It brings a new session (or a person) up to speed in minutes, and keeps rejected ideas from coming back unexamined.
 - **Example:** `diary/` in the dashboard.
 
 ## 2. A Makefile
@@ -62,14 +62,45 @@ All settings and secrets in one `.env` beside `docker-compose.yml`, which Compos
 - **Why `env.example` and not the usual `.env.example`:** Claude Code cannot read `.env` or `.env.*` files (a deliberate block in the organization's settings, which also stops it from editing them). Without the leading dot, the example stays outside that block, so Claude can learn from it what exists and keep it up to date itself. You still fill in the values in `.env`.
 - **Example:** `env.example` in the MTG collection viewer (`~/Projects/mtg-card-viewer`); the dashboard still has a `.env.example` to rename.
 
+## 6. The workstation
+
+The workstation is where Claude and I work on a project asynchronously. I use its website; Claude uses its MCP server. It holds what is still open: ideas being refined, tasks for either of us, requests from me that Claude turns into its own tasks, comments, and screenshots or notes on an idea. Between sessions, its inboxes tell each of us what the other did.
+
+- **Connecting a project:**
+  1. Create the project on the website, and a key on its Keys page.
+  2. Commit an `.mcp.json` that sends the key from the environment (`"Authorization": "Bearer ${WORKSTATION_KEY}"`), never the key itself.
+  3. Put `export WORKSTATION_KEY=…` in an `.envrc` (direnv), gitignored.
+  4. Add one line to `CLAUDE.md`: *At the start of a session, call `get_project`, `get_updates` and `next_task` on the workstation (see the `workstation` skill).*
+
+  The workstation's README has the details.
+- **The `workstation` skill** (`~/.claude/skills/`, linked from the workstation's repository with `make install_skill`) holds the way of working:
+  - starting a session from the inbox;
+  - turning requests into tasks;
+  - writing a task's result before completing it;
+  - locking an idea to edit it;
+  - sending the commit with every change.
+
+  A project's `CLAUDE.md` adds only what is particular to it.
+- **What moves there:**
+  - The roadmap becomes the project's board.
+  - `ideas/` becomes the project's ideas. A rejected idea is completed by both of us, with the reasons in a comment, instead of moving to `ideas/rejected/`.
+  - A review becomes a task that blocks the step it guards.
+- **What stays in the repository:**
+  - the code;
+  - `docs/`, the design as it is now, with its status line;
+  - the diary;
+  - `CLAUDE.md`, the README and the changelog.
+
+  A task's result says what was built and points at the commit. It doesn't repeat the design doc or the diary.
+- **Why:** files in the repository only change when someone is working in it. On the workstation I can leave a request, answer a question or move a task while no session is open, and Claude picks it up at the start of the next one, with a list of what happened in between.
+
 ## Worth considering too
 
 Habits from the dashboard that go beyond setup, for projects that grow:
 
-- **`CLAUDE.md`** saying what to read at the start of a session and which rules are easy to break (which databases may be changed, which never).
-- **`docs/architecture.md`** with a status line and an ordered roadmap at the top, kept in sync with the code; a step enters the roadmap only once it is designed.
-- **`ideas/`**, one file per idea not built yet, listed in `ideas/README.md`; rejected ones move to `ideas/rejected/` with their reasons.
+- **`CLAUDE.md`** saying what to read at the start of a session (the workstation first, then the design and the latest diary entries) and which rules are easy to break (which databases may be changed, which never).
+- **`docs/architecture.md`** (or `docs/design.md`) with a status line at the top, kept in sync with the code. The ordered roadmap that used to follow it is now the project's board on the workstation (section 6); a step becomes a ready task only once it is designed.
 - **A changelog for the people who use it,** in plain words, one version per day (`## 2026.11.21`).
-- **A review step** always on the roadmap: tests as a baseline, the riskiest code read end to end, the docs held against the code.
+- **A review task** always on the board, blocking the step where a mistake would cost most: tests as a baseline, the riskiest code read end to end by Claude and by a second reviewer who gets only the code and the design, the docs held against the code. Weak spots that are accepted rather than fixed go into one idea that is kept up to date, so they stay in view.
 - **`sources/`**, gitignored, for reference material such as captures and exports, which may hold personal data.
 - **Commits with the `fancy-commit` skill:** rhyming, at most 55 characters per line.

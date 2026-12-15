@@ -62,7 +62,6 @@ migrations/    SQL schema changes
 scripts/       helper scripts used by the Makefile
 docs/          API specification, Caddy, running without Docker
 diary/         how the project came to be, one file per working day
-ideas/         ideas not built yet
 backups/       database backups (gitignored)
 sources/       reference material such as price files (gitignored)
 ```
